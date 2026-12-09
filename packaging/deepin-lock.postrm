@@ -1,0 +1,54 @@
+#!/bin/sh
+# Load the plugin out of the running dde-lock after removal, so neither the
+# button nor the old plugin .so stays around until the next login.
+#
+# As in postinst, only sessions that are verifiably unlocked are touched:
+# restarting dde-lock while it shows the lock screen could drop that lock.
+# Upgrades are skipped here; the new postinst restarts once after the files
+# are in place.
+set -eu
+
+restart_dde_lock()
+{
+    loginctl list-sessions --no-legend 2>/dev/null | while read -r id _; do
+        [ -n "$id" ] || continue
+        state=$(loginctl show-session "$id" -p State --value 2>/dev/null || true)
+        [ "$state" = "active" ] || continue
+        uid=$(loginctl show-session "$id" -p User --value 2>/dev/null || true)
+        user=$(loginctl show-session "$id" -p Name --value 2>/dev/null || true)
+        [ -n "$uid" ] && [ -n "$user" ] || continue
+        runtime="/run/user/$uid"
+        [ -d "$runtime" ] || continue
+
+        as_user()
+        {
+            runuser -u "$user" -- env XDG_RUNTIME_DIR="$runtime" \
+                DBUS_SESSION_BUS_ADDRESS="unix:path=$runtime/bus" "$@"
+        }
+
+        unlocked=0
+        visible=$(as_user busctl --user get-property org.deepin.dde.LockFront1 \
+            /org/deepin/dde/LockFront1 org.deepin.dde.LockFront1 Visible 2>/dev/null || true)
+        case "$visible" in
+            "b true") continue ;;
+            "b false") unlocked=1 ;;
+        esac
+        locked=$(as_user busctl --user get-property org.deepin.dde.SessionManager1 \
+            /org/deepin/dde/SessionManager1 org.deepin.dde.SessionManager1 Locked 2>/dev/null || true)
+        case "$locked" in
+            "b true") continue ;;
+            "b false") unlocked=1 ;;
+        esac
+        [ "$unlocked" = 1 ] || continue
+
+        as_user systemctl --user try-restart dde-lock >/dev/null 2>&1 || true
+    done
+}
+
+case "${1:-}" in
+    remove|purge)
+        restart_dde_lock
+        ;;
+esac
+
+exit 0

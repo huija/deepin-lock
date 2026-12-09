@@ -1,0 +1,13 @@
+{
+  "name": "deepin-lock",
+  "identifier": "io.github.deepinlock",
+  "version": "1.0.0",
+  "out": "build",
+  "license": "MIT",
+  "linux": {
+    "webview": false,
+    "categories": ["Utility", "System"],
+    "comment": "把已配对的蓝牙设备当作在场凭证，离开自动锁屏；锁屏可按「手机解锁」用手机进入",
+    "command": "deepin-lock"
+  }
+}

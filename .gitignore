@@ -1,0 +1,6 @@
+/build/
+/.mygo/
+/plugin/build/
+mygo_windows_*.syso
+*.log
+/.agents/skills/

@@ -1,0 +1,15 @@
+schemaversion = 1
+
+[[skill]]
+name = 'mygo-maintenance'
+source = 'github.com/egoist/mygo//cmd/mygo/template/shared/.agents/skills/mygo-maintenance'
+version = 'v0.11.1'
+commit = 'a6b1443931c10e6308c5fec726ec9544ee54bba5'
+dirhash = 'h1:V2eBK1emZwZzlRk92FMtm/0s448jBejMYbFsuLNqzNM='
+
+[[skill]]
+name = 'mygo-native-modules'
+source = 'github.com/egoist/mygo//cmd/mygo/template/shared/.agents/skills/mygo-native-modules'
+version = 'v0.11.1'
+commit = 'a6b1443931c10e6308c5fec726ec9544ee54bba5'
+dirhash = 'h1:tL8vUWvPK7GM+TiS2gfbJWuxqEbhOb8TXDN+kGRm2gs='
