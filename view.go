@@ -306,9 +306,11 @@ func (a *desktopApp) settingsPane() {
 				ui.Row().Style(rowSt).Children(func() {
 					ui.Text("凭证策略").Style(s.Grow(1))
 					ui.RadioGroup(func() {
-						ui.Radio(policy, config.PolicyAny, "任一设备在场")
-						ui.Radio(policy, config.PolicyAll, "全部设备在场")
-					}).Label("凭证策略").Style(s.Direction(s.Horizontal), s.Gap(16)).OnChange(save)
+						// OnChange belongs on the radios, not the group:
+						// a click runs only the clicked radio's OnChange.
+						ui.Radio(policy, config.PolicyAny, "任一设备在场").OnChange(save)
+						ui.Radio(policy, config.PolicyAll, "全部设备在场").OnChange(save)
+					}).Label("凭证策略").Style(s.Direction(s.Horizontal), s.Gap(16))
 				})
 				ui.Text("绑定多台设备时，哪一台在场才算“人在”。").Style(mutedSt)
 
